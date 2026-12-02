@@ -10,20 +10,23 @@ own, with no setup followed by an explainer.
 
 import os
 
+# The sealed gate accepts 1-159 characters of non-blank text on one line.
+MAX_CHARS = 159
+
 LINE = (
     "Mercury enters your deploy pipeline this week: the stars say "
     "Friday's release will sail through review, then page you at "
     "3 a.m. anyway."
-)
+)  # 135 characters: horoscope framing up front, the turn at the end.
 
 
 def main() -> None:
-    # The gate only accepts 1-159 characters of non-blank text on one
-    # line, so refuse to write anything that would fail it instead of
-    # guessing.
-    if not LINE.strip() or "\n" in LINE or not 1 <= len(LINE) <= 159:
+    # Refuse to write anything that would fail the gate instead of
+    # guessing: one line, non-blank, within the cap.
+    if not LINE.strip() or "\n" in LINE or not 1 <= len(LINE) <= MAX_CHARS:
         raise ValueError(
-            f"entry line must be one line of 1-159 characters, got {len(LINE)}"
+            f"entry line must be one line of 1-{MAX_CHARS} characters, "
+            f"got {len(LINE)}"
         )
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
